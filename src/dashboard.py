@@ -16,9 +16,10 @@ from src.config import (
 
 from src.data import load_and_prepare_data, calculate_gameweeks, prepare_ranking_display
 from src.pivots import create_pivot_tables, prepare_grid_dataframe
-from src.grid import create_cell_style_js, configure_grid
+from src.grid import create_fixture_renderer_js, configure_grid
+from src.grid_theme import GRID_THEME, GRID_CSS
 from src.player_data import load_player_data, normalize_strength_metrics, filter_players_by_gameweeks, calculate_soi, calculate_dynamic_fixture_difficulty
-from src.player_grid import create_strength_cell_style_js, configure_player_grid, prepare_player_grid_data
+from src.player_grid import create_strength_renderer_js, configure_player_grid, prepare_player_grid_data
 from src.matchup_cohesion import (
     find_best_matchup_cohesions,
     prepare_cohesion_display_df,
@@ -233,7 +234,7 @@ def main():
     )
 
     # Create cell styling
-    cell_js = create_cell_style_js(
+    cell_js = create_fixture_renderer_js(
         DIFFICULTY_CENTER,
         DIFFICULTY_COLORS,
         COLOR_OPACITY
@@ -272,7 +273,8 @@ def main():
         gridOptions=grid_options,
         height=grid_height,
         allow_unsafe_jscode=True,
-        theme="streamlit",
+        theme=GRID_THEME,
+        custom_css=GRID_CSS,
         update_mode="MODEL_CHANGED",
         fit_columns_on_grid_load=False,
         enable_enterprise_modules=False
@@ -396,7 +398,7 @@ def main():
             player_grid_df, strength_cols = prepare_player_grid_data(players_filtered)
             
             # Create strength cell styling
-            strength_cell_js = create_strength_cell_style_js(
+            strength_cell_js = create_strength_renderer_js(
                 STRENGTH_CENTER,
                 STRENGTH_COLORS,
                 STRENGTH_OPACITY
@@ -417,7 +419,8 @@ def main():
                 gridOptions=player_grid_options,
                 height=500,
                 allow_unsafe_jscode=True,
-                theme="streamlit",
+                theme=GRID_THEME,
+        custom_css=GRID_CSS,
                 update_mode="NO_UPDATE",
                 fit_columns_on_grid_load=False
             )
@@ -667,7 +670,7 @@ def main():
                             st.info("ℹ️ No players found for the selected teams and filters.")
                         else:
                             player_grid_df, strength_cols = prepare_player_grid_data(players_filtered)
-                            strength_cell_js = create_strength_cell_style_js(STRENGTH_CENTER, STRENGTH_COLORS, STRENGTH_OPACITY)
+                            strength_cell_js = create_strength_renderer_js(STRENGTH_CENTER, STRENGTH_COLORS, STRENGTH_OPACITY)
                             player_grid_options = configure_player_grid(
                                 player_grid_df, strength_cols, strength_cell_js, STRENGTH_COLORS, STRENGTH_OPACITY
                             )
@@ -676,7 +679,8 @@ def main():
                                 gridOptions=player_grid_options,
                                 height=500,
                                 allow_unsafe_jscode=True,
-                                theme="streamlit",
+                                theme=GRID_THEME,
+        custom_css=GRID_CSS,
                                 update_mode="NO_UPDATE",
                                 fit_columns_on_grid_load=False
                             )
@@ -699,14 +703,15 @@ def main():
                                 fix_value_pivot, fix_label_pivot, fix_opponent_pivot,
                                 fix_df, fix_gameweeks
                             )
-                            fix_cell_js = create_cell_style_js(DIFFICULTY_CENTER, DIFFICULTY_COLORS, COLOR_OPACITY)
+                            fix_cell_js = create_fixture_renderer_js(DIFFICULTY_CENTER, DIFFICULTY_COLORS, COLOR_OPACITY)
                             fix_grid_options = configure_grid(fix_grid_df, fix_gw_cols, fix_cell_js)
                             AgGrid(
                                 fix_grid_df,
                                 gridOptions=fix_grid_options,
                                 height=500,
                                 allow_unsafe_jscode=True,
-                                theme="streamlit",
+                                theme=GRID_THEME,
+        custom_css=GRID_CSS,
                                 update_mode="NO_UPDATE",
                                 fit_columns_on_grid_load=False,
                                 enable_enterprise_modules=False
@@ -718,15 +723,15 @@ def main():
     st.markdown("""
     <div class="legend-strip">
         <div class="legend-item">
-            <div class="legend-swatch" style="background:rgb(34,197,94);"></div>
+            <div class="legend-swatch" style="background:rgba(34,197,94,0.45); border:1px solid rgba(34,197,94,0.6);"></div>
             Strong / Easy
         </div>
         <div class="legend-item">
-            <div class="legend-swatch" style="background:#ffffff; border:1px solid #cbd5e1;"></div>
+            <div class="legend-swatch" style="background:#1e293b; border:1px solid rgba(255,255,255,0.15);"></div>
             Neutral
         </div>
         <div class="legend-item">
-            <div class="legend-swatch" style="background:rgb(239,68,68);"></div>
+            <div class="legend-swatch" style="background:rgba(239,68,68,0.45); border:1px solid rgba(239,68,68,0.6);"></div>
             Weak / Hard
         </div>
     </div>
